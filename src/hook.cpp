@@ -377,8 +377,7 @@ namespace hooks
 		a_actor->GetGraphVariableFloat(a_string, result);
 		return result;
 	}
-
-
+	//
 	class OurEventSink :
 		public RE::BSTEventSink<RE::TESSwitchRaceCompleteEvent>,
 		public RE::BSTEventSink<RE::TESEquipEvent>,
@@ -386,6 +385,7 @@ namespace hooks
 		public RE::BSTEventSink<RE::TESActorLocationChangeEvent>,
 		public RE::BSTEventSink<RE::TESSpellCastEvent>,
 		public RE::BSTEventSink<RE::TESDeathEvent>,
+	    public RE::BSTEventSink<RE::TESTrackedStatsEvent>,
 		public RE::BSTEventSink<SKSE::ModCallbackEvent>
 	{
 		OurEventSink() = default;
@@ -481,6 +481,23 @@ namespace hooks
 				// Settings::GetSingleton()->Load();
 			}
 
+
+			return RE::BSEventNotifyControl::kContinue;
+		}
+
+		RE::BSEventNotifyControl ProcessEvent(const RE::TESTrackedStatsEvent *event, RE::BSTEventSource<RE::TESTrackedStatsEvent> *)
+		{
+			if (!event || event->stat.empty())
+			{
+				return RE::BSEventNotifyControl::kContinue;
+			}
+
+			if (event->stat == "Dragon Souls Collected")
+			{
+				logger::info("Dragon Soul Event Recieved");
+
+				// Settings::GetSingleton()->Load();
+			}
 
 			return RE::BSEventNotifyControl::kContinue;
 		}
@@ -944,6 +961,7 @@ namespace hooks
 		//eventSourceHolder->AddEventSink<RE::TESActorLocationChangeEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESSpellCastEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESDeathEvent>(eventSink);
+		eventSourceHolder->AddEventSink<RE::TESTrackedStatsEvent>(eventSink);
 	}
 
 
