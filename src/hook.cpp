@@ -502,6 +502,10 @@ namespace hooks
 				player->AsActorValueOwner()->ModActorValue(RE::ActorValue::kStamina, 10.0f);
 				player->AsActorValueOwner()->ModActorValue(RE::ActorValue::kMagicka, 10.0f);
 
+				player->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, player->AsActorValueOwner()->GetPermanentActorValue(RE::ActorValue::kHealth));
+				player->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kStamina, player->AsActorValueOwner()->GetPermanentActorValue(RE::ActorValue::kStamina));
+				player->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kMagicka, player->AsActorValueOwner()->GetPermanentActorValue(RE::ActorValue::kMagicka));
+
 				// Settings::GetSingleton()->Load();
 			}
 
@@ -1142,156 +1146,6 @@ namespace hooks
 		else
 		{
 			itt->second.push_back(data);
-		}
-	}
-
-
-	void OnMeleeHitHook::register_allied_target(RE::Actor *a_actor, RE::TESObjectREFR *a_ally)
-	{
-		auto itt = _AlliedTarget.find(a_actor);
-		if (itt == _AlliedTarget.end())
-		{
-			_AlliedTarget.insert({a_actor, a_ally});
-		}
-		else
-		{
-			itt->second = a_ally;
-		}
-	}
-	
-
-	RE::TESObjectREFR *OnMeleeHitHook::get_allied_target(RE::Actor *a_actor)
-	{
-		RE::TESObjectREFR * a_ally = nullptr;
-		for (auto it = _AlliedTarget.begin(); it != _AlliedTarget.end(); ++it)
-		{
-			if (it->first == a_actor)
-			{
-				if (it->second)
-				{
-					a_ally = it->second;
-				}
-				_AlliedTarget.erase(it);
-				break;
-			}
-		}
-		return a_ally;
-	}
-
-	void OnMeleeHitHook::clear_allied_targets([[maybe_unused]] RE::Actor *a_actor, bool clear_all)
-	{
-		if(!clear_all){
-			auto itt = _AlliedTarget.find(a_actor);
-			if (itt != _AlliedTarget.end())
-			{
-				_AlliedTarget.erase(itt);
-			}
-		}else{
-			for (auto it = _AlliedTarget.begin(); it != _AlliedTarget.end(); ++it)
-			{
-				if (it->first)
-				{
-					_AlliedTarget.erase(it);
-				}
-			}
-		}
-	}
-
-	void OnMeleeHitHook::Mod_CombatInventory_Claws(RE::Actor *a_actor, RE::CombatController *a_controller)
-	{
-
-		if (auto a_invent = a_controller->inventory; a_invent)
-		{
-			float score = 0;
-			bool modded = false;
-			int counter = 0;
-			float highest_score = 0;
-			RE::NiPointer<RE::CombatInventoryItem> highest_position = nullptr;
-			RE::NiPointer<RE::CombatInventoryItem> position = nullptr;
-			std::vector<RE::NiPointer<RE::CombatInventoryItem>> modded_store;
-
-			for (auto invent_item : *a_invent->inventoryItems)
-			{
-				if (invent_item && invent_item.get() && invent_item.get()->item && invent_item.get()->itemScore 
-				&& invent_item.get()->item->formID && invent_item.get()->item->formID == 0x1F4)
-				{
-					if (invent_item.get()->itemScore >= 500000)
-					{
-						if (!modded)
-						{
-							modded = true;
-						}
-						if (invent_item.get()->itemScore > highest_score)
-						{
-							highest_score = invent_item.get()->itemScore;
-							highest_position = invent_item;
-						}
-						counter++;
-						modded_store.push_back(invent_item);
-					}
-					else
-					{
-						if (invent_item.get()->itemScore > score)
-						{
-							score = invent_item.get()->itemScore;
-							position = invent_item;
-						}
-					}
-				}
-			}
-
-			if (modded)
-			{
-				if (counter > 1)
-				{
-					for (auto &a_modded_store : modded_store)
-					{
-						if (a_modded_store && a_modded_store.get() && highest_position && highest_position.get())
-						{
-							if (a_modded_store == highest_position)
-							{
-								continue;
-							}
-							else
-							{
-								a_modded_store.get()->itemScore -= 500000;
-							}
-						}
-					}
-				}
-				else
-				{
-					return;
-				}
-			}
-			else if (position && position.get() && score > 0)
-			{
-				if (!GetBoolVariable(a_actor, "bRBL_IsModdedClaws"))
-				{
-					a_actor->SetGraphVariableBool("bRBL_IsModdedClaws", true);
-				}
-				position.get()->itemScore += 500000;
-			}
-		}
-	}
-
-	void OnMeleeHitHook::Mod_CombatInventory_Claws_Reset(RE::Actor *a_actor, RE::CombatController *a_controller)
-	{
-
-		if (auto a_invent = a_controller->inventory; a_invent)
-		{
-			for (auto invent_item : *a_invent->inventoryItems)
-			{
-				if (invent_item && invent_item.get() && invent_item.get()->item && invent_item.get()->itemScore && invent_item.get()->item->formID 
-				&& invent_item.get()->item->formID == 0x1F4)
-				{
-					if (invent_item.get()->itemScore >= 500000)
-					{
-						invent_item.get()->itemScore -= 500000;
-					}
-				}
-			}
-			a_actor->SetGraphVariableBool("bRBL_IsModdedClaws", false);
 		}
 	}
 
