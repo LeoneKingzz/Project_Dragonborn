@@ -496,6 +496,12 @@ namespace hooks
 			{
 				logger::info("Dragon Soul Event Recieved");
 
+				const auto player = RE::PlayerCharacter::GetSingleton();
+
+				player->AsActorValueOwner()->ModActorValue(RE::ActorValue::kHealth, 10.0f);
+				player->AsActorValueOwner()->ModActorValue(RE::ActorValue::kStamina, 10.0f);
+				player->AsActorValueOwner()->ModActorValue(RE::ActorValue::kMagicka, 10.0f);
+
 				// Settings::GetSingleton()->Load();
 			}
 
