@@ -506,7 +506,7 @@ namespace hooks
 				player->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kStamina, player->AsActorValueOwner()->GetPermanentActorValue(RE::ActorValue::kStamina));
 				player->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kMagicka, player->AsActorValueOwner()->GetPermanentActorValue(RE::ActorValue::kMagicka));
 
-				// Settings::GetSingleton()->Load();
+				RE::DebugNotification("The dragon soul strengthens your vital essence.");
 			}
 
 			return RE::BSEventNotifyControl::kContinue;
