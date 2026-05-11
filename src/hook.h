@@ -1,15 +1,7 @@
-#include "PrecisionAPI.h"
 #include "SKSE/Trampoline.h"
-#include <SimpleIni.h>
 #include <iterator>
-#include <mutex>
-#include <shared_mutex>
 #include <sstream>
 #include <string>
-#include <unordered_set>
-#include <vector>
-#include <thread>
-#include <MinHook.h>
 #include "ClibUtil/editorID.hpp"
 #pragma warning(disable: 4100)
 #pragma warning(disable : 4189)
@@ -44,19 +36,3 @@ namespace hooks
 
 	};
 };
-
-constexpr uint32_t hash(const char* data, size_t const size) noexcept
-{
-	uint32_t hash = 5381;
-
-	for (const char* c = data; c < data + size; ++c) {
-		hash = ((hash << 5) + hash) + (unsigned char)*c;
-	}
-
-	return hash;
-}
-
-constexpr uint32_t operator"" _h(const char* str, size_t size) noexcept
-{
-	return hash(str, size);
-}
