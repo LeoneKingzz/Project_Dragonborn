@@ -27,8 +27,6 @@ namespace hooks
 
 			if (event->stat == "Dragon Souls Collected")
 			{
-				logger::info("Dragon Soul Event Recieved");
-
 				const auto player = RE::PlayerCharacter::GetSingleton();
 
 				player->AsActorValueOwner()->ModActorValue(RE::ActorValue::kHealth, 10.0f);
