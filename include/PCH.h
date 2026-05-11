@@ -81,7 +81,6 @@ namespace util
 #define OFFSET(se, ae) se
 #endif
 
-void Load();
 void Init();
 
 
@@ -122,7 +121,6 @@ extern "C" DLLEXPORT  bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface * a
 	logger::info("Loaded plugin");
 	SKSE::Init(a_skse);
 	Init();
-	Load();
 	return true;
 }
 

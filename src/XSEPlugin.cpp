@@ -21,7 +21,3 @@ void Init()
 	auto messaging = SKSE::GetMessagingInterface();
 	messaging->RegisterListener("SKSE", MessageHandler);
 }
-
-void Load(){
-	//
-}
